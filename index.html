@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Management System</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --secondary: #64748b;
+            --success: #10b981;
+            --danger: #ef4444;
+            --warning: #f59e0b;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --shadow: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        .app { display: flex; min-height: 100vh; }
+
+        .sidebar {
+            width: 260px;
+            background: var(--card);
+            border-right: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: fixed;
+            height: 100vh;
+            z-index: 100;
+            transition: transform 0.3s;
+        }
+
+        .sidebar-header {
+            padding: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .sidebar-header h1 {
+            font-size: 1.25rem;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-menu {
+            padding: 16px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            flex: 1;
+        }
+
+        .nav-item {
+            padding: 12px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: var(--text-light);
+            transition: all 0.2s;
+            border: none;
+            background: none;
+            width: 100%;
+            font-size: 0.95rem;
+        }
+
+        .nav-item:hover { background: var(--bg); color: var(--text); }
+        .nav-item.active { background: var(--primary); color: white; }
+
+        .nav-icon { width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+            max-width: calc(100% - 260px);
+        }
+
+        .mobile-header {
+            display: none;
+            padding: 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 24px;
+            max-width: calc(100% - 260px);
+        }
+
+        .mobile-header {
+            display: none;
+            padding: 16px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--text);
+        }
+
+        /* Cards & Stats */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--card);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+
+        .stat-icon.blue { background: #dbeafe; }
+        .stat-icon.green { background: #d1fae5; }
+        .stat-icon.red { background: #fee2e2; }
+        .stat-icon.yellow { background: #fef3c7; }
+
+        .stat-info h3 {
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .stat-info p {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        /* Content Cards */
+        .card {
+            background: var(--card);
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 24px;
+        }
+
+        .card-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .card-title {
+            font-size: 1.125rem;
+            font-weight: 600;
+        }
+
+        .card-body {
+            padding: 24px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8rem;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .form-input, .form-select {
+            width: 100%;
+            padding: 10px 14px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.875rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-input:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+ thead ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160160s160s160s160s160s160s160s160s160s160s 160s 160s160s160s 160s160s 160s 160s160s 160s160s 160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s 160s160s 160s 160s 160s160s 160s 160s 160s 160s 160s160s 160s 160s160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s 160s160s 160s160s 160s 160s160 ` 160s 160s160 ` 160s 160s160 ` 160s 160 ` 160 ` 160 ` 160 ` 160s160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 `160 ` 160 ` 160 `160 ` 160 ` 160 ` 160 `160 `  ` 160 `160 ` ` 160 ` 160 `160 ` 160 ` 160 `160 ` 160 ` 160 `160 `160 `160 ` 160 ` 160 `160 `160 `160 ` 160 `  ` `160 ` 160 ` 160 `160 ` `160 ` 160 `160 ` 160 ` 160 `160 `160 `160 `160 `160 `  `160 `160 `160 `160 `160 ` `160 ` `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` ` 160 ` 160 `160 ` 160 ` 160 ` ` 160 `160 ` 160 ` 160 `160 ` 160 `160 ` 160 `160 `160 ` 160 `160 ` 160 ` 160 `160 `160 `160 ` 160 ` 160 ` 160 ` ` 160 `160 ` 160 ` 160 `160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 `160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 ` 160 `160 ` 160 ` 160 ` 160 ` 160 ` 160 `160 `160 ` 160 `160 `160 `160 `160 ` 160 ` 160 ` 160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 ` `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 ` `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `  `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 `160 ` `160 `160160 `160 ` 160 `160 160 `160 160 `160160 `160 ` `160 `160s160 `160s160 `160s160 `160s160 ` `160s160s160s160s160s160 `160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s 160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s160s  `  `  ` ` `  `  `  ` 160 ` 160s  `  `  `  `  `  `  `  `  `  `  ` ` `  `  `  `  ` ` ` 160 `  `  `  `  `  `  `  `  ` `  ` `  `  `  ` ` 160 `  ` `  ` 160 ` `  `  ` ` `  ` ` `  ` ` `  ` ` `  ` ` `  ` ` `  ` `  `  `  ` ` `  `  ` ` ` ` ` `  ` `  `  `  `  `  `  ` `  ` `  `  ` `  ` `  `  `  `  ` `  ` ` `  ` 160 `  ` `  ` 160 `  ` 160 ` `  `  `  `  ` ` `  `  `  ` ` `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  `  ` `  `  ` `  ` 160 ` ` ` ` ` `  `  ` ` `  `  `  `  ` ` ` ` ` ` ` ` ` ` ` ` `  ` ` ` ` ` ` ` ` ` ` ` ` ` ` `  `  ` ` ` ` ` ` ` ` `  `  `  ` ` ` ` ` ` `  ` `  ` ` ` `  ` ` ` `  ` `  ` ` ` ` ` ` `  ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `section{ ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ? ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `header.php` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` `, ` ` ` `, ` `, ` `, ` ` `, ` ` ` ` `, ` ` ` ` ` ` ` `, ` ` ` `, ` ` `, ` ` ` ` `, ` `, ` ` ` `, ` ` ` `, ` ` ` ` `config ` `, ` ` ` `admin/ ` `, ` ` `, ` ` ` `, ` ` `, ` ` `, ` `, ` `, ` `delete ` `, ` ` `, ` `, ` `, ` ` `, ` ` ` ` `, ` ` `, ` `, ` ` `, ` `, ` `, ` `, ` ` `, ` `, ` `, `, ` `, `, `, `, ` `, ` ` `, ` `, ` `, ` `, `, ` ` ` `, ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` `, ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `,. ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `, ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `. Fix getAllFiles() - . the code has the .2. Fix get. Fix get ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `2. ` ` ` `3. Fix get get3. `plorerBtn pattern3.3.3. get. Fix isFile - ` ` ` ` ` `3. Fix getAll() - ` ` ` ` ` ` ` ` ` ` ` ` -DONE (getAllFiles() - isFile - DONE (already in code (already in the codebase - ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `.3. ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `. ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `198198 ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `198198 ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` ` `1981 `1 1 `198 `198 198 `198 `198 `198198 `198198 `198 `198 `198 `198 `198 `198 `198 198198198198198198198198198198198 `198198198198198198198198198198198198198198198198198198198198198198198198198198198198 `198198198 `198198198 `198198 `198 `198198198198198 ` `198198198 `198 `198198 `198198 `198198198 `198198198198198198198198 `198198198 `198198 `198 `198198 ` `198 `198 `198198 `198198198198198 `198 `198 `198198198198198198198198198198198198198198198198198198198198198 `198 `198198198198 `198198198198198198198 `198198198 ` ` ` `198 ` ` `br `198198198 ` ` `brbr ` ` ` ` ` ` `198 ` `brisk-300  `300300300300 got 300 `br30br0 `br0 `br0 3000 ` ` ` ` ` `briskindis `briskindiskindis `session key for session key and trigger reply to session- `session-0-0 session key "metadata schema "session-0-0-0 "session key "session-key-metadata schema "3000 session key for session-session-key "session-key
+-session-key "session-300 got dependencies!gbrisk session key "briskindiskind session "briskindiskind session key "session-key
+ session key
+-300 session key "briskindiskind session and metadata schema is "briskindiskind sessionbriskindiskind session key flow work? - how logos are picked and upload flow for session is picked logo flow issue with contentType issue - how logos are picked and saved session flow session 300 - session flow for match in session flow for session flow for logo flow for session 1 - File path to base64 - how logos are picked and saved to session for session  'sessionType is picked session flow for file path for session flow for file path for contentType is picked base64 base64 `'data:' `'data: base64 `'data:'base64'` - base64! `'data'` `'http://' base64: `'data: uploadLogo flow issue `'data: web base64: web: `'data: `'http://' `'base64: `'data picked `'base64 `' `'data:'`, `'data: `'data: `'data: upload flow issue: `'data: `'data: flow flow: flow fl-platform: contentType base flow flow for logos flow flow: fl-platform: flow: fl-platform FLPLAT FLPLAT FLPLATEMBRISKISK: FLPLATEMBRISKISK fl-platform
+' flow: flow for logos are picked and flow flow flow for logos picked and flow: "Fix x_forwardediting 'project = fl-platform: fl-platform - fl-platform: "frontline: fl-platform: "XFF: "X-Frontline: "XFF: Maciej Lechose: base64: base base64: base flow: FLPLATEMBED FLPLAT FLPLAT FLPLAT FLPLAT FLPLAT FLPLAT FLPLAT raised by Maciej Maciej "FLPLAT FL Platform group fl-platform" fl-platform"FLPLAT "X FLPLAT "summary ~ "FLPLAT fl-platform fl-platform" fl-platform"FLFL FL Platform team: fl-platform"FLPLat "FL Platform "FL Platform team "summary ~ "FLPLAT "cache="EMAIL-29: fl-platform": summary: "FLPLat "Restrict "EMAIL-FL FL Platform" "XFF "fl-platform" "fl-platform" "frontline: fl-platform" - "project: fl-platform: fl-platform" "FLPLat "project: fl-platform" "fl-platform": fl-team: "fl-platform" -H 'fl-platform"command: fl-platform: fl-platform"command: fl-platform" fl-platform" -s -s fl-platform" -fl fl fl-platform" fl-platform fl-platform fl-platform"fl-platform"fl-platform"fl -group fl-platform"project: "fl-platform' -s"fl"fl-platform" fl-platform":0 "FL FL Platform: FL Platform: FL Platform: ": "FL: FL Platform: Cache: FL Platform: FL2:2 [FL2 [1 [1 [FL2 [list of [ [1 [ [1 [list: [content-d113 [0111 [list [1 [12 [02.33:1 [EMAIL [content-d11 [
+        function generateId() {
